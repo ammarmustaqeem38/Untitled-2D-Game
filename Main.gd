@@ -5,6 +5,11 @@ const JOINT_GRAIL_DIALOGUE = [
 ]
 
 const JOINT_GRAIL_INTERACTION_DISTANCE: float = 115.0
+const BEDROOM_MUSIC: AudioStream = preload("res://Audio/Dreams In the Concrete.mp3")
+
+# Where the bedroom song was left off. Static so it survives leaving the room
+# and the fresh run that starts after a desync replay.
+static var bedroom_music_position: float = 0.0
 
 var player
 var joint_grail: Node2D
@@ -13,6 +18,7 @@ var move_step_count: int = 0
 var phone_call_triggered: bool = false
 var joint_grail_interacted: bool = false
 var was_e_pressed: bool = false
+var bedroom_music: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -21,15 +27,34 @@ func _ready() -> void:
 	joint_grail = get_node("JointGrail")
 	player.move_step_taken.connect(_on_player_move_step_taken)
 	create_joint_prompt_ui()
+	start_bedroom_music()
 
 
 func _process(_delta: float) -> void:
 	update_joint_grail_interaction()
 
+	# Recorded every frame: by the time the room exits, the player has already stopped.
+	if bedroom_music.playing:
+		bedroom_music_position = bedroom_music.get_playback_position()
+
 
 func _exit_tree() -> void:
 	if player != null and player.move_step_taken.is_connected(_on_player_move_step_taken):
 		player.move_step_taken.disconnect(_on_player_move_step_taken)
+
+
+func start_bedroom_music() -> void:
+	bedroom_music = AudioStreamPlayer.new()
+	bedroom_music.name = "BedroomMusic"
+	bedroom_music.stream = BEDROOM_MUSIC
+	bedroom_music.finished.connect(_on_bedroom_music_finished)
+	add_child(bedroom_music)
+	bedroom_music.play(bedroom_music_position)
+
+
+func _on_bedroom_music_finished() -> void:
+	bedroom_music_position = 0.0
+	bedroom_music.play()
 
 
 func _on_player_move_step_taken() -> void:

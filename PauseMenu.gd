@@ -3,6 +3,9 @@ extends CanvasLayer
 const PLAYER_SCENE_PATH: String = "res://Player.tscn"
 const TITLE_SCENE_PATH: String = "res://TitleScreen.tscn"
 const MENU_FONT: FontFile = preload("res://fonts/connection_ii/ConnectionII.otf")
+const AMUNS_ROOM_SCRIPT_PATH: String = "res://AmunsRoom.gd"
+const LIVING_ROOM_SCRIPT_PATH: String = "res://Livingroom.gd"
+const MANGI_BAITHAK_SCRIPT_PATH: String = "res://MangiBaithak.gd"
 
 var overlay: Control
 var resume_button: Button
@@ -50,7 +53,7 @@ func _on_quit_pressed() -> void:
 	get_tree().quit()
 
 
-func restart_game() -> void:
+func restart_game(start_scene_path: String = TITLE_SCENE_PATH) -> void:
 	var tree: SceneTree = get_tree()
 	var root: Window = tree.root
 
@@ -69,7 +72,20 @@ func restart_game() -> void:
 	new_player.name = "Player"
 	root.add_child(new_player)
 
-	tree.change_scene_to_file(TITLE_SCENE_PATH)
+	reset_story_state()
+	tree.change_scene_to_file(start_scene_path)
+
+
+# Rooms keep one-time story progress in static vars, which outlive their scenes.
+func reset_story_state() -> void:
+	var amuns_room_script = load(AMUNS_ROOM_SCRIPT_PATH)
+	amuns_room_script.zyn_collected = false
+	amuns_room_script.chars_collected = false
+	var mangi_baithak_script = load(MANGI_BAITHAK_SCRIPT_PATH)
+	mangi_baithak_script.c_zone_played = false
+	amuns_room_script.mangi_baithak_visited = false
+	var living_room_script = load(LIVING_ROOM_SCRIPT_PATH)
+	living_room_script.ashfaq_interaction_count = 0
 
 
 func create_menu_ui() -> void:

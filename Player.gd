@@ -31,6 +31,7 @@ const OBJECTIVE_DELAY_SECONDS: float = 0.5
 const RINGTONE_MIX_RATE: float = 44100.0
 const ZYN_GLOW_DURATION_SECONDS: float = 1.5
 const ZYN_GLOW_STROBE_INTERVAL_SECONDS: float = 0.045
+const ZYN_CHIME_SOUND: AudioStream = preload("res://Audio/Casio_Chime.mp3")
 
 var anim: AnimatedSprite2D
 var camera: Camera2D
@@ -42,6 +43,7 @@ var dialogue_text: Label
 var dialogue_footer: Label
 var ringtone_player: AudioStreamPlayer
 var carried_audio_player: AudioStreamPlayer
+var zyn_chime_player: AudioStreamPlayer
 var ringtone_playback: AudioStreamGeneratorPlayback
 
 var current_objective: String = ""
@@ -146,7 +148,7 @@ func update_animation(direction: Vector2) -> void:
 func update_camera_enabled() -> void:
 	var scene = get_tree().current_scene
 	var scene_path: String = scene.scene_file_path if scene != null else ""
-	camera.enabled = scene_path == "res://MachiInt.tscn" or scene_path == "res://AmunsRoom.tscn"
+	camera.enabled = scene_path == "res://MachiInt.tscn" or scene_path == "res://AmunsRoom.tscn" or scene_path == "res://BalconyIdle.tscn"
 
 
 func update_audio_listener() -> void:
@@ -185,6 +187,8 @@ func set_cutscene_state(is_active: bool, hide_player: bool = true) -> void:
 
 
 func start_zyn_glow() -> void:
+	play_zyn_chime()
+
 	if not is_zyn_glow_active:
 		zyn_glow_base_modulate = anim.modulate
 
@@ -192,6 +196,16 @@ func start_zyn_glow() -> void:
 	zyn_glow_remaining = ZYN_GLOW_DURATION_SECONDS
 	zyn_glow_time = 0.0
 	update_zyn_glow_frame(true)
+
+
+func play_zyn_chime() -> void:
+	if zyn_chime_player == null:
+		zyn_chime_player = AudioStreamPlayer.new()
+		zyn_chime_player.name = "ZynChimePlayer"
+		zyn_chime_player.stream = ZYN_CHIME_SOUND
+		add_child(zyn_chime_player)
+
+	zyn_chime_player.play()
 
 
 func start_dialogue(lines: Array, on_completed: Callable = Callable(), lock_movement: bool = false) -> void:

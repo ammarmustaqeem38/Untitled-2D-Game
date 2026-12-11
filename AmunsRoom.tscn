@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" uid="uid://dxm7c3p2vgwro" path="res://Spritos/zyn.png" id="10_1tict"]
 [ext_resource type="Texture2D" uid="uid://8nn2mgufwhbk" path="res://Spritos/blip.png" id="11_dygv6"]
 [ext_resource type="Script" path="res://Entrance.gd" id="12_entry"]
+[ext_resource type="Texture2D" path="res://Spritos/Chars.png" id="13_chars"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jrwbp"]
 atlas = ExtResource("6_agrjh")
@@ -218,6 +219,11 @@ texture = SubResource("AtlasTexture_jmf70")
 position = Vector2(738, 174.00002)
 scale = Vector2(0.06770811, 0.062500045)
 texture = ExtResource("10_1tict")
+
+[node name="Chars" type="Sprite2D" parent="Props"]
+position = Vector2(545, 172)
+scale = Vector2(0.058, 0.058)
+texture = ExtResource("13_chars")
 
 [node name="EntryDoorExit" type="Area2D" parent="." unique_id=666040543]
 position = Vector2(106, 665)

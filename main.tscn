@@ -72,6 +72,9 @@ texture = ExtResource("8_kek77")
 [node name="LivingRoomEntrance" type="Marker2D" parent="." unique_id=1757995439]
 position = Vector2(384, -20)
 
+[node name="BalconyReturnSpawn" type="Marker2D" parent="."]
+position = Vector2(285, 370)
+
 [node name="Line2D" type="Line2D" parent="." unique_id=949436306]
 position = Vector2(0, 1)
 points = PackedVector2Array(483, -138, 483, 446, 381, 444)

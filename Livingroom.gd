@@ -12,10 +12,15 @@ const ASHFAQ_REPEAT_DIALOGUE = [
 ]
 
 const ASHFAQ_INTERACTION_DISTANCE: float = 190.0
-const ASHFAQ_STROBE_DURATION: float = 1.2
+const ASHFAQ_YELLS: Array[AudioStream] = [
+	preload("res://Audio/AshfaqYell1.mp3"),
+	preload("res://Audio/AshfaqYell2.mp3"),
+]
 const ASHFAQ_STROBE_INTERVAL: float = 0.045
 
 static var ashfaq_interaction_count: int = 0
+# Which yell plays next; alternates every time Ashfaq turns red.
+static var next_yell_index: int = 0
 
 var player
 var ashfaq: AnimatedSprite2D
@@ -23,6 +28,7 @@ var prompt_label: Label
 var was_e_pressed: bool = false
 var ashfaq_strobe_remaining: float = 0.0
 var ashfaq_strobe_time: float = 0.0
+var yell_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -81,7 +87,19 @@ func handle_ashfaq_interaction() -> void:
 
 
 func start_ashfaq_strobe() -> void:
-	ashfaq_strobe_remaining = ASHFAQ_STROBE_DURATION
+	var yell: AudioStream = ASHFAQ_YELLS[next_yell_index]
+	next_yell_index = (next_yell_index + 1) % ASHFAQ_YELLS.size()
+
+	if yell_player == null:
+		yell_player = AudioStreamPlayer.new()
+		yell_player.name = "AshfaqYellPlayer"
+		add_child(yell_player)
+
+	yell_player.stream = yell
+	yell_player.play()
+
+	# Ashfaq stays red for exactly as long as the yell lasts.
+	ashfaq_strobe_remaining = yell.get_length()
 	ashfaq_strobe_time = 0.0
 
 

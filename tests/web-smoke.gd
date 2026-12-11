@@ -21,6 +21,15 @@ func visit(scene: String) -> void:
 	check(current_scene != null, "Scene was not instantiated: " + scene)
 
 
+func advance_bathroom_to_choice() -> void:
+	var scene = current_scene
+	for _line in range(30):
+		if scene.dialogue_state == scene.DialogueState.AWAITING_CHOICE:
+			return
+		scene.advance_dialogue()
+	check(false, "Bathroom dialogue never reached the choice")
+
+
 func finish_dialogue() -> void:
 	for _line in range(30):
 		if not player.is_dialogue_active:
@@ -92,14 +101,25 @@ func _run() -> void:
 	player.carry_scene_audio(music)
 	check(player.carried_audio_player.playing, "Music was not carried across scenes")
 
-	for key in [KEY_X, KEY_C, KEY_V]:
+	await visit("MangiBaithak")
+	advance_bathroom_to_choice()
+	current_scene.select_choice(KEY_X)
+	check(current_scene.selected_route_ends_game, "Normal response should end the game")
+	for i in current_scene.selected_route_lines.size():
+		current_scene.advance_dialogue()
+	await process_frame
+	await process_frame
+	check(current_scene.scene_file_path == "res://DesyncCredits.tscn", "Normal response should desync to the credits")
+	check(current_scene.music.playing, "Desync credits music did not start")
+
+	for key in [KEY_C, KEY_V]:
 		await visit("MangiBaithak")
 		check(not player.visible, "Dialogue scene should hide the player")
-		current_scene.advance_dialogue()
+		advance_bathroom_to_choice()
 		current_scene.select_choice(key)
-		check(not current_scene.selected_npc_response.is_empty(), "Dialogue choice failed")
-		current_scene.advance_dialogue()
-		current_scene.advance_dialogue()
+		check(not current_scene.selected_route_lines.is_empty(), "Dialogue choice failed")
+		for i in current_scene.selected_route_lines.size():
+			current_scene.advance_dialogue()
 		await process_frame
 		await process_frame
 		check(current_scene.scene_file_path == "res://AmunsRoom.tscn", "Dialogue choice failed to return to Amun's room")

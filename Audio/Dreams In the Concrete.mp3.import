@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bmhwc8xpk3vjm"
+path="res://.godot/imported/Dreams In the Concrete.mp3-7c3b8eace99fc2a0b43175c0ad6887a6.mp3str"
+
+[deps]
+
+source_file="res://Audio/Dreams In the Concrete.mp3"
+dest_files=["res://.godot/imported/Dreams In the Concrete.mp3-7c3b8eace99fc2a0b43175c0ad6887a6.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
