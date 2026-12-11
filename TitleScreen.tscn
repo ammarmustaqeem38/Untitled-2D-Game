@@ -5,6 +5,7 @@
 [ext_resource type="FontFile" path="res://fonts/connection_ii/ConnectionII.tres" id="3_1xr1c"]
 [ext_resource type="AudioStream" uid="uid://cnbq7rwrny11q" path="res://Audio/titlescreenmusic.mp3" id="4_music"]
 [ext_resource type="AudioStream" uid="uid://of7keka4ybk6" path="res://Audio/titlescreenenter.mp3" id="5_enter"]
+[ext_resource type="Texture2D" path="res://Spritos/enter-arrow.svg" id="6_enter_arrow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt"]
 bg_color = Color(0.02, 0.02, 0.02, 0.72)
@@ -76,24 +77,20 @@ offset_right = 245.0
 offset_bottom = 528.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_prompt")
 
-[node name="EnterSymbol" type="Label" parent="TitleStack/EnterPrompt" unique_id=1834358956]
+[node name="EnterSymbol" type="TextureRect" parent="TitleStack/EnterPrompt" unique_id=1834358956]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1.0
-offset_top = -7.0
-offset_right = 1.0
-offset_bottom = -7.0
+offset_left = 30.0
+offset_top = 8.0
+offset_right = -30.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.82, 0.82, 0.8, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 42
-text = "↵"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("6_enter_arrow")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="TitleMusic" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_music")

@@ -15,13 +15,14 @@ run/main_scene="res://TitleScreen.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://Spritos/icon.svg"
 
-[autoload]
-
-Player="*res://Player.tscn"
-
 [audio]
 
 general/default_playback_type.web=0
+
+[autoload]
+
+Player="*res://Player.tscn"
+PauseMenu="*res://PauseMenu.tscn"
 
 [display]
 
