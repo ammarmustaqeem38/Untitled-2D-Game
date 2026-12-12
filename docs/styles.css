@@ -213,6 +213,8 @@ iframe {
 }
 
 .play-button {
+  display: inline-grid;
+  place-items: center;
   min-width: 108px;
   min-height: 38px;
   color: #ffffff;
@@ -228,7 +230,7 @@ iframe {
   background: var(--accent-dark);
 }
 
-.play-button:disabled {
+.play-button[aria-disabled="true"] {
   opacity: 0.65;
   cursor: wait;
 }

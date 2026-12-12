@@ -9,19 +9,24 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const version = readFileSync(path.join(root, "scripts/godot-version.txt"), "utf8").trim();
 const godot = process.env.GODOT_BIN || "godot";
 
-function run(args, capture = false) {
+function run(args, { capture = false, cwd = root, timeout } = {}) {
   const result = spawnSync(godot, args, {
-    cwd: root,
+    cwd,
     encoding: "utf8",
     stdio: capture ? "pipe" : "inherit",
+    timeout,
+    killSignal: "SIGKILL",
     windowsHide: true,
   });
+  if (result.error?.code === "ETIMEDOUT") {
+    throw new Error(`Godot timed out after ${timeout / 1000}s: ${args.join(" ")}`);
+  }
   if (result.error) throw new Error(`Cannot run Godot. Set GODOT_BIN to your Godot ${version} executable. ${result.error.message}`);
   if (result.status !== 0) throw new Error(`Godot failed (${result.status}): ${args.join(" ")}\n${result.stderr || ""}`);
   return result.stdout?.trim();
 }
 
-const installedVersion = run(["--version"], true);
+const installedVersion = run(["--version"], { capture: true });
 if (installedVersion.includes(".mono.")) {
   throw new Error("Godot's .NET editor cannot export to Web. Set GODOT_BIN to the standard (non-.NET) Godot editor.");
 }
@@ -62,7 +67,10 @@ try {
   run(["--headless", "--path", source, "--editor", "--import"]);
   run(["--headless", "--path", source, "--export-release", "Web", path.join(output, "index.html")]);
   validateWebBuild(output);
-  run(["--headless", "--main-pack", path.join(output, "index.pck"), "--log-file", path.join(work, "smoke.log"), "--script", path.join(root, "tests/web-smoke.gd")]);
+  run([
+    "--headless", "--path", output, "--main-pack", path.join(output, "index.pck"),
+    "--log-file", path.join(work, "smoke.log"), "--script", path.join(root, "tests/web-smoke.gd"),
+  ], { cwd: output, timeout: 60_000 });
   packageWebAssets(output);
   validateWebBuild(output);
 
