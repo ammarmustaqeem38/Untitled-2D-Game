@@ -41,16 +41,22 @@ func finish_dialogue() -> void:
 func _run() -> void:
 	await process_frame
 	player = root.get_node_or_null("Player")
-	check(player != null, "Player autoload failed on a clean import")
-	if player == null:
+	if player == null or not player.has_method("try_start_first_phone_call"):
+		check(false, "Player autoload or its script failed to load from the exported pack")
 		quit(1)
 		return
+
+	for track in range(1, 6):
+		var track_path := "res://Audio/DesyncCredits%d.mp3" % track
+		check(ResourceLoader.load(track_path, "AudioStream") is AudioStream, "Cannot load " + track_path)
 
 	await visit("TitleScreen")
 	check(not player.visible, "Title screen should hide the player")
 	check(current_scene.get_node("TitleMusic").playing, "Title music did not start")
 
 	await visit("main")
+	var bedroom_music := current_scene.get_node_or_null("BedroomMusic") as AudioStreamPlayer
+	check(bedroom_music != null and bedroom_music.playing, "Bedroom music did not start")
 	check(player.visible, "Leaving the title screen should restore the player")
 	var start: Vector2 = player.global_position
 	Input.action_press("ui_right")

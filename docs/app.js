@@ -2,6 +2,7 @@ const playButton = document.querySelector("#playButton");
 const gameFrame = document.querySelector("#gameFrame");
 const screenOverlay = document.querySelector("#screenOverlay");
 const gameStatus = document.querySelector("#gameStatus");
+const canEmbedGame = globalThis.crossOriginIsolated && typeof globalThis.SharedArrayBuffer === "function";
 
 async function hasGameBuild(url) {
   try {
@@ -12,9 +13,13 @@ async function hasGameBuild(url) {
   }
 }
 
-async function loadGame() {
-  const gameUrl = gameFrame.dataset.src;
-  playButton.disabled = true;
+async function loadGame(event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (playButton.hasAttribute("aria-disabled")) return;
+
+  const gameUrl = playButton.href;
+  playButton.setAttribute("aria-disabled", "true");
   gameStatus.textContent = "Loading the game...";
 
   if (await hasGameBuild(gameUrl)) {
@@ -24,7 +29,7 @@ async function loadGame() {
     return;
   }
 
-  playButton.disabled = false;
+  playButton.removeAttribute("aria-disabled");
   gameStatus.textContent = "The game could not be loaded. Please try again in a moment.";
 }
 
@@ -34,4 +39,8 @@ gameFrame.addEventListener("load", () => {
   }
 });
 
-playButton.addEventListener("click", loadGame);
+if (canEmbedGame) {
+  playButton.addEventListener("click", loadGame);
+} else {
+  gameStatus.textContent = "Play opens the game in a new tab.";
+}
